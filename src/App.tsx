@@ -1,35 +1,45 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import type { HighlighterCore } from "shiki";
+import { useEffect, useState } from "react";
+import { createHighlighter } from "shiki";
+import { ShikiMagicMove } from "shiki-magic-move/react";
+
+import "shiki-magic-move/dist/style.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [code, setCode] = useState(`const hello = 'world'`);
+  const [highlighter, setHighlighter] = useState<HighlighterCore>();
+
+  useEffect(() => {
+    async function initializeHighlighter() {
+      const highlighter = await createHighlighter({
+        themes: ["nord"],
+        langs: ["javascript", "typescript"],
+      });
+      setHighlighter(highlighter);
+    }
+    initializeHighlighter();
+  }, []);
+
+  function animate() {
+    setCode(`let hi = 'hello'`);
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <div>
+      {highlighter && (
+        <>
+          <ShikiMagicMove
+            lang="ts"
+            theme="nord"
+            highlighter={highlighter}
+            code={code}
+            options={{ duration: 800, stagger: 0.3, lineNumbers: true }}
+          />
+          <button onClick={animate}>Animate</button>
+        </>
+      )}
+    </div>
+  );
 }
 
-export default App
+export default App;
